@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry Dash - Technical Edition</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="gameContainer">
+    <div id="ui">
+        <div id="score">Очки: 0</div>
+        <div id="highScore">🏆 Рекорд: 0</div>
+    </div>
+
+    <div id="menu">
+        <div id="startScreen">
+            <h1>Geometry Dash</h1>
+            <h2>Technical Edition</h2>
+            <button id="startBtn">▶ Играть</button>
+            <div id="controls">Нажмите на экран или пробел, чтобы прыгать</div>
+            <div id="authSection">
+                <!-- Сюда вставится кнопка авторизации от Telegram -->
+            </div>
+        </div>
+
+        <div id="gameOverScreen" class="hidden">
+            <h2>Игра окончена!</h2>
+            <p>Ваш счёт: <span id="finalScore">0</span></p>
+            <button id="restartBtn">🔄 Начать заново</button>
+            <button id="shareBtn">📤 Поделиться</button>
+        </div>
+    </div>
+            <script async src="https://telegram.org/js/telegram-widget.js?22"
+                          data-telegram-login="MyCoolOriginalLNT_Bot" data-size="large"
+                          data-auth-url="https://qweeee32.github.io/geometry-dash/auth.html"
+                          data-request-access="write"></script>
+    <canvas id="gameCanvas"></canvas>
+
+    <script src="game.js"></script>
+</body>
+</html>
