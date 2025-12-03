@@ -5,66 +5,92 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Авторизация - Geometry Dash</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            background: #f0f0f0;
-            font-family: Arial, sans-serif;
-        }
-        #authSection {
-            text-align: center;
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-        }
-        #userInfo {
-            margin-top: 20px;
-            padding: 15px;
-            background: #e9f7ef;
-            border-radius: 10px;
-        }
-        .logout-btn {
-            background: #ff4757;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-    </style>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-align: center;
+    }
+
+    .container {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+    }
+
+    .success {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .user-info {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 15px;
+        border-radius: 10px;
+        margin: 15px 0;
+    }
+</style>
 </head>
 <body>
-    <div id="authSection">
-        <h2>Добро пожаловать!</h2>
-        <p>Авторизуйтесь через Telegram, чтобы сохранять рекорды.</p>
-        <div id="userInfo"></div>
+<div class="container">
+    <div class="success">Успешная авторизация</div>
+    
+    <div id="userInfo" class="user-info">
+
     </div>
 
-    <script>
-        if (window.Telegram && Telegram.WebApp) {
-            Telegram.WebApp.ready();
-            Telegram.WebApp.expand();
+    <p>Теперь ты можешь вернуться в игру</p>
+    <button onclick="closeAuth()">Вернуться в игру</button>
+</div>
 
-            const user = Telegram.WebApp.initDataUnsafe.user;
-            if (user) {
-                document.getElementById('userInfo').innerHTML = `
-                    <strong>Вы вошли как:</strong><br>
-                    ${user.first_name || ''} ${user.last_name || ''}<br>
-                    @${user.username || '—'}
-                    <br><button class="logout-btn" onclick="logout()">Выйти</button>
-                `;
+<script>
+ const urlParams = new URLSearchParams(window.location.search);
+    const userData = {
+        id: urlParams.get('id'),
+        first_name: urlParams.get('first_name'),
+        last_name: urlParams.get('last_name'),
+        username: urlParams.get('username'),
+        photo_url: urlParams.get('photo_url'),
+        auth_date: urlParams.get('auth_date'),
+        hash: urlParams.get('hash')
+    };
+
+    document.getElementById('userInfo').innerHTML = `
+        <strong>👋 Привет, ${userData.first_name || 'Игрок'}!</strong><br>
+        ${userData.username ? '@' + userData.username : ''}<br>
+        <small>ID: ${userData.id}</small>
+    `;
+
+    localStorage.setItem('tg_user', JSON.stringify(userData));
+    
+    function closeAuth() {
+        try {
+            if (window.Telegram && Telegram.WebApp) {
+                Telegram.WebApp.sendData(JSON.stringify({
+                    action: 'telegram_login',
+                    user: userData
+                }));
             }
-
-            window.logout = () => {
-                Telegram.WebApp.close();
-            };
+            
+            if (window.opener) {
+                window.close();
+            } else {
+                window.history.back();
+            }
+        } catch (e) {
+            console.log('Error:', e);
+            window.history.back();
         }
-    </script>
+    }
+
+    setTimeout(closeAuth, 3000);
+</script>
 </body>
 </html>
